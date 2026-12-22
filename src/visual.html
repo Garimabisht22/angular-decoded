@@ -1,0 +1,302 @@
+<section class="demo" aria-label="Interactive example">
+  <div class="top">
+    <span><ui-icon name="MousePointer2" /> Try it</span
+    ><button class="reset" (click)="reset()">
+      <ui-icon name="RotateCcw" />Reset
+    </button>
+  </div>
+  <h2>{{ title() }}</h2>
+  <div class="buttons">
+    @for (option of options(); track option; let i = $index) {
+      <button [attr.aria-pressed]="mode() === i" (click)="select(i)">
+        {{ option }}
+      </button>
+    }
+    @if (id() === "signals") {
+      <button class="solid" (click)="count.update(increment); select(mode())">
+        Add 1 to count
+      </button>
+      <button (click)="visible.set(!visible()); select(mode())">
+        {{ visible() ? "Hide count" : "Show count" }}
+      </button>
+    }
+    @if (id() === "npm-ci") {
+      <label
+        >Locked RxJS<select
+          [value]="locked()"
+          (change)="locked.set($any($event.target).value); select(0)"
+        >
+          <option>7.5.0</option>
+          <option>7.8.2</option>
+        </select></label
+      >
+      <label
+        >Command<select
+          [value]="command()"
+          (change)="command.set($any($event.target).value); select(0)"
+        >
+          <option>npm ci</option>
+          <option>npm install</option>
+        </select></label
+      >
+    }
+  </div>
+  <div class="stage">
+    @if (id() === "budgets") {
+      <label class="slider"
+        >Chart size
+        <input
+          type="range"
+          min="10"
+          max="250"
+          step="10"
+          [value]="chart()"
+          (input)="chart.set(+$any($event.target).value)"
+        /><strong>{{ chart() }} kB</strong></label
+      >
+    }
+    @if (id() === "di") {
+      <button
+        class="solid edit"
+        (click)="edits.update(increment); select(mode())"
+      >
+        Add an edit in A
+      </button>
+    }
+    @for (run of [replay()]; track run) {
+      @if (frame(); as f) {
+        <div class="flow">
+          @for (value of f.values; track $index; let i = $index) {
+            <div class="node" [class.bad]="i === 2 && f.warning">
+              <ui-icon
+                [name]="
+                  i === 0
+                    ? 'CodeXml'
+                    : i === 1
+                      ? 'Layers'
+                      : f.warning
+                        ? 'X'
+                        : 'CircleCheck'
+                "
+              /><small>{{ f.labels[i] }}</small
+              ><b>{{ value }}</b>
+            </div>
+            @if (i < 2) {
+              <div class="wire" [class.late]="i === 1"></div>
+            }
+          }
+        </div>
+      } @else {
+        @switch (id()) {
+          @case ("npm-ci") {
+            <div class="flow">
+              <div class="node"><small>Required</small><b>^7.8.2</b></div>
+              <div class="wire"></div>
+              <div class="node">
+                <small>Locked</small><b>{{ locked() }}</b>
+              </div>
+              <div class="wire late"></div>
+              <div
+                class="node"
+                [class.bad]="locked() === '7.5.0' && command() === 'npm ci'"
+              >
+                <small>{{ command() }}</small
+                ><b>{{ outcome().title }}</b>
+              </div>
+            </div>
+          }
+          @case ("signals") {
+            <div class="graph">
+              <div class="sources">
+                <div class="node">
+                  <small>show()</small><b>{{ visible() }}</b>
+                </div>
+                <div class="node" [class.off]="!visible()">
+                  <small>count()</small><b>{{ count() }}</b>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M0 23 C55 23 45 50 100 50" />
+                <path
+                  [class.broken]="!visible()"
+                  d="M0 77 C55 77 45 50 100 50"
+                />
+              </svg>
+              <div class="node result">
+                <small>computed()</small><b>{{ label() }}</b>
+              </div>
+            </div>
+          }
+          @case ("di") {
+            <div class="branch">
+              <div class="node">
+                <small>Root store</small
+                ><b>{{ !mode() ? edits() : 0 }} edits</b>
+              </div>
+              <svg
+                viewBox="0 0 200 50"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  [class.broken]="!!mode()"
+                  d="M100 0V24H50V50 M100 24H150V50"
+                />
+              </svg>
+              <div class="pair">
+                @for (n of stores(); track $index) {
+                  <div class="node">
+                    <small
+                      >Editor {{ $index ? "B" : "A" }} ·
+                      {{ mode() ? "local" : "root" }}</small
+                    ><b>{{ n }} {{ n === 1 ? "edit" : "edits" }}</b>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @case ("http") {
+            <div class="graph">
+              <div class="sources">
+                <div class="node"><small>Name</small><b>Mia</b></div>
+                <div class="node"><small>City</small><b>Delhi</b></div>
+              </div>
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                @if (mode()) {
+                  <path d="M0 23H38V77H0 M38 50H100" />
+                } @else {
+                  <path d="M0 23L100 39 M0 77L100 61" />
+                }
+              </svg>
+              <div class="node result">
+                <small>GET /api/me</small
+                ><b>{{ requests() }} {{ mode() ? "request" : "requests" }}</b>
+              </div>
+            </div>
+          }
+          @case ("budgets") {
+            <div class="budgetMeter">
+              <div class="ceiling">500 kB</div>
+              <div class="bar">
+                <div class="core">App · 350 kB</div>
+                <div
+                  class="chunk"
+                  [style.width.%]="mode() ? 0 : chart() / 6"
+                ></div>
+              </div>
+              <div class="figures">
+                <strong>Startup · {{ report().initial }} kB</strong
+                ><span>Later · {{ report().later }} kB</span>
+              </div>
+            </div>
+          }
+          @case ("defer") {
+            <div class="model">
+              <div class="stack" aria-hidden="true">
+                <div class="plate base"></div>
+                <div class="plate middle"></div>
+                <div class="plate roof" [class.lift]="mode() === 0">
+                  <ui-icon name="Layers" />
+                </div>
+              </div>
+              <div>
+                <strong>{{
+                  mode() === 0
+                    ? "Chart waiting"
+                    : mode() === 1
+                      ? "Chart loaded"
+                      : "Chart already loaded"
+                }}</strong>
+                <div class="legend"><i></i>App shell · 350 kB</div>
+                <div class="legend"><i></i>Chart · 180 kB</div>
+              </div>
+            </div>
+          }
+          @case ("hydration") {
+            <div class="trees">
+              @for (
+                side of ["Expected", "Actual DOM"];
+                track side;
+                let j = $index
+              ) {
+                <div>
+                  <small>{{ side }}</small>
+                  <div class="node">article</div>
+                  <div class="stem"></div>
+                  @if (mode() === 1 && j) {
+                    <div class="node bad">aside</div>
+                    <div class="stem"></div>
+                  }
+                  <div class="node">h1</div>
+                </div>
+              }
+            </div>
+          }
+        }
+      }
+    }
+  </div>
+  <div class="explanation" role="status">
+    @if (frame(); as f) {
+      {{ f.text }}
+    }
+    @switch (id()) {
+      @case ("signals") {
+        {{
+          visible()
+            ? "The label reads count now. Add 1 and both values change."
+            : "The dashed line means count is not tracked. Add 1, then show the count to reconnect it."
+        }}
+      }
+      @case ("npm-ci") {
+        {{ outcome().text }}
+      }
+      @case ("di") {
+        {{
+          mode()
+            ? "Each editor has its own store. Replay the same edits and only A changes."
+            : "Both editors read the same root store. Add an edit, then switch to local providers to compare."
+        }}
+      }
+      @case ("http") {
+        {{
+          mode()
+            ? "One subscription supplies both fields. The data on screen stays the same."
+            : "Each pipe subscribes separately to the cold observable. This example counts mock calls locally."
+        }}
+      }
+      @case ("budgets") {
+        <strong>{{ report().status }}.</strong>
+        {{
+          mode()
+            ? "The chart still downloads when needed. Only the first download got smaller."
+            : "The build warns above 400 kB and fails above 500 kB. Move the slider to find both thresholds."
+        }}
+      }
+      @case ("defer") {
+        {{
+          [
+            "The raised layer is a separate download. Choose “Chart in view” to simulate scrolling down.",
+            "The viewport trigger has fired. The chart code joins the app when the user needs it.",
+            "An eager reference in the same file needs the chart immediately. It can no longer wait for the viewport.",
+          ][mode()]
+        }}
+      }
+      @case ("hydration") {
+        {{
+          mode() === 1
+            ? "A script wrapped the heading in an extra element. Angular expects h1 under article and finds aside instead."
+            : "Both trees have the same shape. Angular can match the existing heading to its view."
+        }}
+      }
+    }
+  </div>
+</section>

@@ -5,7 +5,7 @@ import { lessons } from "./lessons";
 import { Icon } from "./icon";
 import { catalog, groups, questions, searchLessons } from "./catalog";
 import { guides } from "./guides";
-import { installOutcome } from "./install";
+import { Visual } from "./visual";
 import { localDay, roundIds, suggest } from "./study";
 const pages = {
   home: "Lessons",
@@ -24,7 +24,11 @@ function restore(key: string): string[] {
     return [];
   }
 }
-@Component({ selector: "app-root", imports: [Icon], templateUrl: "./app.html" })
+@Component({
+  selector: "app-root",
+  imports: [Icon, Visual],
+  templateUrl: "./app.html",
+})
 class App {
   pages = pages;
   links = ["home", "notes", "quiz", "saved"] as const;
@@ -45,9 +49,6 @@ class App {
         ),
     ),
   );
-  locked = signal<"7.5.0" | "7.8.2">("7.5.0");
-  command = signal<"npm ci" | "npm install">("npm ci");
-  outcome = computed(() => installOutcome(this.locked(), this.command()));
   icons = ["ArrowRightLeft", "GitMerge", "ListOrdered", "Shield"] as const;
   ops = operators;
   lessons = lessons;
@@ -249,8 +250,6 @@ class App {
         : 0,
     );
     this.choice.set(-1);
-    this.locked.set("7.5.0");
-    this.command.set("npm ci");
     document
       .querySelectorAll("details[open]")
       .forEach((d) => d.removeAttribute("open"));

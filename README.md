@@ -15,6 +15,20 @@ Twenty short lessons for Angular developers. Pick a question from the searchable
 
 Progress, themes, bookmarks and missed topics live in this browser. Clearing site data removes them. There is no account, streak penalty or leaderboard. The fox illustration is an original AI-generated WebP.
 
+## Learn by changing one thing
+
+Each of the 16 guides starts with an interactive example. The four RxJS lessons use the timeline below. All examples run locally in your browser.
+
+![Compare a build command with the development server in the interactive command diagram](command-flow.png)
+
+- [Signals](https://garimabisht22.github.io/angular-decoded/#signals) ? increment a hidden counter, show it, and watch the dependency reconnect. The label uses a real Angular computed signal.
+- [HttpClient](https://garimabisht22.github.io/angular-decoded/#http) ? switch from two subscriptions to one. A local cold RxJS observable counts mock requests without contacting a server.
+- [Injectors](https://garimabisht22.github.io/angular-decoded/#di) ? edit one draft and compare shared and local stores.
+- [Deferred views](https://garimabisht22.github.io/angular-decoded/#defer) ? move a CSS 3D layer into the app shell by triggering the chart. Compare an eager dependency.
+- [Budgets](https://garimabisht22.github.io/angular-decoded/#budgets) ? drag the chart size across the warning and error thresholds.
+
+Build, install, rendering and injector scenarios are teaching models with illustrative data. Motion respects the system reduced-motion preference. [Scenario data](src/examples.ts) and [diagram templates](src/visual.html) are separate from the written walkthroughs.
+
 ## Where to start
 
 - [What runs when I type npm start?](https://garimabisht22.github.io/angular-decoded/#angular-json) Follow the actual script, CLI builder and development configuration in this repo.

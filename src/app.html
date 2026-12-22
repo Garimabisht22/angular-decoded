@@ -321,7 +321,11 @@
       <small>{{ g.title }}</small>
       <h1>{{ g.question }}</h1>
       <p class="lead">{{ g.summary }}</p>
+      @for (topic of [g.id]; track topic) {
+        <lesson-visual [id]="topic" />
+      }
       <section class="walk card">
+        <h3><ui-icon name="CodeXml" />Follow the code</h3>
         <div class="steps">
           @for (item of g.steps; track item.label; let i = $index) {
             <button [attr.aria-pressed]="step() === i" (click)="setStep(i)">
@@ -355,40 +359,6 @@
           }
         </div>
       </section>
-      @if (["package-json", "package-lock-json", "npm-ci"].includes(id())) {
-        <section class="card exercise">
-          <h2>Try a lockfile mismatch</h2>
-          <p>
-            Assume package.json requires RxJS ^7.8.2. Change the locked version
-            or command to predict the result.
-          </p>
-          <div class="options">
-            <label
-              >Locked version
-              <select
-                [value]="locked()"
-                (change)="locked.set($any($event.target).value)"
-              >
-                <option>7.5.0</option>
-                <option>7.8.2</option>
-              </select></label
-            >
-            <label
-              >Command
-              <select
-                [value]="command()"
-                (change)="command.set($any($event.target).value)"
-              >
-                <option>npm ci</option>
-                <option>npm install</option>
-              </select></label
-            >
-          </div>
-          <p class="explain" role="status">
-            <strong>{{ outcome().title }}</strong> · {{ outcome().text }}
-          </p>
-        </section>
-      }
       <section class="card exercise" id="check" tabindex="-1">
         <small>Check your understanding</small>
         <h2>{{ g.prompt }}</h2>
