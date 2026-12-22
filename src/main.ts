@@ -6,6 +6,7 @@ import { Icon } from "./icon";
 import { catalog, groups, questions, searchLessons } from "./catalog";
 import { guides } from "./guides";
 import { installOutcome } from "./install";
+import { localDay, roundIds, suggest } from "./study";
 const pages = {
   home: "Lessons",
   notes: "Quick revision",
@@ -33,8 +34,16 @@ class App {
   step = signal(0);
   choice = signal(-1);
   guide = computed(() => guides.find((g) => g.id === this.id()));
-  next = computed(
-    () => catalog[catalog.findIndex((t) => t.id === this.id()) + 1],
+  next = computed(() =>
+    catalog.find(
+      (t) =>
+        t.id ===
+        suggest(
+          catalog.map((x) => x.id),
+          [...this.done(), this.id()],
+          this.id(),
+        ),
+    ),
   );
   locked = signal<"7.5.0" | "7.8.2">("7.5.0");
   command = signal<"npm ci" | "npm install">("npm ci");
@@ -49,6 +58,82 @@ class App {
 
   saved = signal(restore("saved"));
   done = signal(restore("done"));
+  read(key: string) {
+    try {
+      return localStorage.getItem("ad-" + key) || "";
+    } catch {
+      return "";
+    }
+  }
+  persist(key: string, value: string) {
+    try {
+      localStorage.setItem("ad-" + key, value);
+    } catch {}
+  }
+  last = signal(this.read("last"));
+  today = signal(this.read("day") === localDay() ? restore("today") : []);
+  day = localDay();
+  group = signal("");
+  origin = signal<"home" | "notes" | "saved" | "quiz">("home");
+  badge = signal("");
+  topicIcons = [
+    "Layers",
+    "SlidersHorizontal",
+    "Zap",
+    "PanelLeft",
+    "FlaskConical",
+  ] as const;
+  navIcons = ["BookOpen", "Layers", "GraduationCap", "Bookmark"] as const;
+  hero = computed(() =>
+    catalog.find(
+      (t) =>
+        t.id ===
+        suggest(
+          catalog.map((t) => t.id),
+          this.done(),
+          this.last(),
+        ),
+    ),
+  );
+  @HostListener("window:focus") refreshDay() {
+    if (this.day !== localDay()) {
+      this.today.set([]);
+      this.day = localDay();
+      this.persist("today", "[]");
+      this.persist("day", this.day);
+    }
+  }
+  selectGroup(group: string) {
+    this.group.set(group);
+    this.query.set("");
+  }
+  setStep(n: number) {
+    this.step.set(n);
+    this.persist("step-" + this.id(), String(n));
+  }
+  review(id: string) {
+    this.refreshDay();
+    if (!this.done().includes(id)) this.toggle("done", id);
+    if (!this.today().includes(id)) {
+      this.today.update((a) => [...a, id]);
+      this.persist("today", JSON.stringify(this.today()));
+      this.persist("day", localDay());
+      this.badge.set(
+        this.today().length === 3
+          ? "Daily goal reached! Three lessons reviewed."
+          : this.today().length === 1
+            ? "First lesson reviewed today!"
+            : this.today().length + " lessons reviewed today!",
+      );
+    }
+  }
+  check(i: number) {
+    this.choice.set(i);
+    if (this.guide()?.correct === i) this.review(this.id());
+  }
+  checkFocus() {
+    document.getElementById("check")?.focus();
+  }
   copied = signal("");
   speed = signal(1);
   duration = signal(2400);
@@ -69,7 +154,9 @@ class App {
   query = signal("");
   matches = computed(() =>
     searchLessons(this.query()).filter(
-      (t) => this.page() !== "saved" || this.saved().includes(t.id),
+      (t) =>
+        (this.page() !== "saved" || this.saved().includes(t.id)) &&
+        (!this.group() || this.group() === t.group || !!this.query().trim()),
     ),
   );
   sections = computed(() =>
@@ -82,7 +169,46 @@ class App {
   );
   index = signal(0);
   answers = signal<number[]>([]);
-  questions = questions;
+  missed = signal(restore("missed"));
+  cursorKey = Number(this.read("round")) || 0;
+  shortRound() {
+    const keys = roundIds(
+      questions.map((q) => q.id),
+      this.missed(),
+      this.cursorKey,
+    );
+    return keys.map((id) => questions.find((q) => q.id === id)!);
+  }
+  questions = this.shortRound();
+  wrong() {
+    return this.questions.filter((q, i) => q.correct !== this.answers()[i]);
+  }
+  begin(mode: "short" | "all" | "retry") {
+    this.questions =
+      mode === "retry"
+        ? this.wrong()
+        : mode === "all"
+          ? questions
+          : this.shortRound();
+    this.index.set(0);
+    this.answers.set([]);
+  }
+  advance() {
+    this.index.update((i) => i + 1);
+    if (this.index() === this.questions.length) {
+      this.cursorKey =
+        (this.cursorKey + this.questions.length) % questions.length;
+      this.persist("round", String(this.cursorKey));
+    }
+  }
+  scrollPosition = 0;
+  rememberPosition() {
+    this.scrollPosition = window.scrollY;
+  }
+  prepareRound() {
+    if (this.index() === this.questions.length || !this.answers().length)
+      this.begin("short");
+  }
   title(id: string) {
     return catalog.find((t) => t.id === id)?.title;
   }
@@ -90,6 +216,7 @@ class App {
     this.route();
   }
   @HostListener("window:hashchange") route() {
+    const from = this.page();
     const path = location.hash.slice(1);
     const id = path === "lab" ? "switchMap" : path;
     this.id.set(id);
@@ -103,15 +230,36 @@ class App {
     );
     this.op.set(operator ?? "switchMap");
     this.reset();
-    this.step.set(0);
+    this.refreshDay();
+    this.badge.set("");
+    const isTopic = !!this.guide() || !!operator;
+    if (isTopic) {
+      if (from !== "guide" && from !== "lab") this.origin.set(from);
+      this.last.set(id);
+      this.persist("last", id);
+    } else if (
+      (from !== "guide" && from !== "lab") ||
+      this.page() !== this.origin()
+    ) {
+      this.selectGroup("");
+    }
+    this.step.set(
+      [1, 2].includes(Number(this.read("step-" + id)))
+        ? Number(this.read("step-" + id))
+        : 0,
+    );
     this.choice.set(-1);
-    this.query.set("");
     this.locked.set("7.5.0");
     this.command.set("npm ci");
     document
       .querySelectorAll("details[open]")
       .forEach((d) => d.removeAttribute("open"));
     window.scrollTo(0, 0);
+    if (!isTopic && this.scrollPosition && this.page() === this.origin()) {
+      const position = this.scrollPosition;
+      requestAnimationFrame(() => window.scrollTo(0, position));
+    }
+    if (!isTopic) this.scrollPosition = 0;
     const page = this.page();
     document.title =
       page === "home"
@@ -229,8 +377,15 @@ class App {
       .length;
   }
   answer(op: number) {
-    if (this.answers().length === this.index())
-      this.answers.update((a) => [...a, op]);
+    if (this.answers().length !== this.index()) return;
+    const q = this.questions[this.index()];
+    this.answers.update((a) => [...a, op]);
+    this.missed.update((ids) =>
+      q.correct === op
+        ? ids.filter((id) => id !== q.id)
+        : [...new Set([...ids, q.id])],
+    );
+    this.persist("missed", JSON.stringify(this.missed()));
   }
 }
 bootstrapApplication(App).catch(console.error);

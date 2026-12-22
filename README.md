@@ -2,9 +2,18 @@
 
 [Browse lessons](https://garimabisht22.github.io/angular-decoded/) · [Quick revision](https://garimabisht22.github.io/angular-decoded/#notes) · [Interview practice](https://garimabisht22.github.io/angular-decoded/#quiz)
 
-Twenty short lessons for Angular developers. Pick a question from the searchable library, follow the example and check your reasoning. Use Quick revision to skim all topics or Practice for a 20-question interview round.
+Twenty short lessons for Angular developers. Pick a question from the searchable library, follow the example and check your reasoning. Use Quick revision to skim all topics or Practice for a three-question round or the full 20-question review.
 
 ![Angular Decoded lesson library](library.png)
+
+## Study in short sessions
+
+- The illustrated home page resumes the latest unfinished guide at the last step you opened. After a review it suggests the next unreviewed topic.
+- A correct lesson check or **Mark reviewed** counts a lesson once per local day. Three distinct reviews fill the stars. The daily goal resets at local midnight while course progress stays saved.
+- Use **Practice** for a quick round, retry only missed questions or choose the full set. Missed topics get priority in later short rounds. Practice results are separate from lesson reviews.
+- Search across all lessons or choose a topic. On phones the topic buttons become one compact selector.
+
+Progress, themes, bookmarks and missed topics live in this browser. Clearing site data removes them. There is no account, streak penalty or leaderboard. The fox illustration is an original AI-generated WebP.
 
 ## Where to start
 

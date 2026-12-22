@@ -15,8 +15,11 @@
             ? 'page'
             : null
         "
-        >{{ pages[l] }}</a
-      >
+        ><ui-icon [name]="navIcons[$index]" />{{ pages[l] }}
+        @if (l === "saved" && saved().length) {
+          <b>{{ saved().length }}</b>
+        }
+      </a>
     }
   </nav>
   <button
@@ -35,84 +38,155 @@
   [class.focus]="page() === 'guide' || page() === 'quiz'"
 >
   @if (page() === "home" || page() === "notes" || page() === "saved") {
-    <div class="intro">
-      <div>
-        @if (page() === "home") {
-          <h1>Angular under the hood</h1>
-          <p>Pick a question. Follow the code. Test your understanding.</p>
-        } @else if (page() === "notes") {
-          <h1>Quick revision</h1>
-          <p>One takeaway per topic. Open a lesson for the full example.</p>
+    @if (page() === "home") {
+      <section class="hero" [class.long]="(hero()?.question?.length || 0) > 48">
+        <img alt="" src="reading.webp" fetchpriority="high" />
+        @if (hero(); as featured) {
+          <small
+            ><ui-icon name="Zap" />
+            {{
+              last() === featured.id
+                ? "Resume"
+                : done().length
+                  ? "Next up"
+                  : "Your first lesson"
+            }}
+            · {{ featured.title }}</small
+          >
+          <h1>{{ featured.question }}</h1>
+          <div class="heroActions">
+            <a class="primary" [href]="'#' + featured.id"
+              >{{
+                last() === featured.id
+                  ? "Resume lesson"
+                  : done().length
+                    ? "Keep going"
+                    : "Start learning"
+              }}
+              <ui-icon name="ArrowRight" /></a
+            ><a href="#quiz" (click)="prepareRound()"
+              >{{
+                answers().length && index() < questions.length
+                  ? "Resume practice"
+                  : "Quick practice"
+              }}
+              <ui-icon name="GraduationCap"
+            /></a>
+          </div>
         } @else {
-          <h1>Saved lessons</h1>
-          <p>Your bookmarks stay in this browser.</p>
+          <small
+            ><ui-icon name="CircleCheck" /> All {{ catalog.length }} lessons
+            reviewed</small
+          >
+          <h1>Ready to test your Angular skills?</h1>
+          <div class="heroActions">
+            <a class="primary" href="#quiz" (click)="prepareRound()"
+              >Start practice <ui-icon name="ArrowRight" /></a
+            ><a href="#notes">Quick revision</a>
+          </div>
         }
-      </div>
-      @if (page() === "home") {
-        <div class="meter">
-          <span>{{ done().length }} of {{ catalog.length }} reviewed</span
-          ><progress
+      </section>
+      <div class="journey">
+        <div class="goal">
+          <div class="stars" aria-hidden="true">
+            @for (n of [1, 2, 3]; track n) {
+              <span [class.earned]="today().length >= n">★</span>
+            }
+          </div>
+          <div>
+            <strong>{{
+              today().length >= 3 ? "Daily goal reached!" : "Daily goal"
+            }}</strong>
+            <p>
+              {{
+                today().length >= 3
+                  ? today().length + " lessons reviewed today"
+                  : today().length + " of 3 lessons reviewed today"
+              }}
+            </p>
+          </div>
+        </div>
+        <div class="total">
+          <div>
+            Course progress
+            <strong>{{ done().length }} / {{ catalog.length }}</strong>
+          </div>
+          <progress
             aria-label="Lessons reviewed"
             [value]="done().length"
             [max]="catalog.length"
           ></progress>
         </div>
-      }
-    </div>
+      </div>
+    } @else if (page() === "notes") {
+      <h1>Quick revision</h1>
+      <p>One takeaway per topic. Open a lesson for the full example.</p>
+    } @else {
+      <h1>Saved lessons</h1>
+      <p>Your bookmarks stay in this browser.</p>
+    }
     @if (page() === "saved" && !saved().length) {
       <section class="card empty">
         Choose “Save” in a lesson to find it here.
         <a href="#home">Browse lessons <ui-icon name="ArrowRight" /></a>
       </section>
     } @else {
-      <label class="search"
-        ><ui-icon name="Search" /><input
-          type="search"
-          id="find"
-          aria-label="Search lessons"
-          placeholder="Search topics or questions"
-          [value]="query()"
-          (input)="query.set($any($event.target).value)"
-          (keydown.enter)="openFirst()"
-        /><kbd>/</kbd></label
-      >
-      @if (!query() && page() === "home") {
-        <a class="featured" href="#angular-json">
-          <div>
-            <small>Start here · angular.json</small>
-            <h2>What actually runs when I type <code>npm start</code>?</h2>
-            <span>Open first lesson <ui-icon name="ArrowRight" /></span>
-          </div>
-          <svg viewBox="0 0 260 132" aria-hidden="true">
-            <path
-              d="M6 65H88M170 65H255"
-              stroke="#9982ec"
-              stroke-width="2"
-              stroke-dasharray="4 5"
-            />
-            <g stroke="#7961db" stroke-width="1.5" stroke-linejoin="round">
-              <path fill="#bbaaff" d="M55 87 130 48 205 87 130 126Z" />
-              <path fill="#d9cdff" d="M55 66 130 27 205 66 130 105Z" />
-              <path fill="white" d="M55 45 130 6 205 45 130 84Z" />
-            </g>
-            <path
-              fill="none"
-              stroke="#7453d5"
-              stroke-width="4"
-              d="m121 36-15 9 15 9m18-18 15 9-15 9m-4-25-10 32"
-            />
-            <circle cx="28" cy="65" r="5" fill="#19a894" />
-            <circle cx="234" cy="65" r="5" fill="#8865f3" />
-          </svg>
-        </a>
+      <div class="shelf">
+        @if (page() === "home") {
+          <h2>Explore lessons</h2>
+        }
+        <label class="search"
+          ><ui-icon name="Search" /><input
+            type="search"
+            id="find"
+            aria-label="Search lessons"
+            placeholder="Search topics or questions"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+            (keydown.enter)="openFirst()"
+          /><kbd>/</kbd></label
+        >
+      </div>
+      @if (page() !== "saved" && !query().trim()) {
+        <select
+          class="mobileTopics"
+          aria-label="Choose a topic"
+          (change)="selectGroup($any($event.target).value)"
+        >
+          <option value="" [selected]="!group()">All topics</option>
+          @for (g of groups; track g) {
+            <option [selected]="group() === g">{{ g }}</option>
+          }
+        </select>
+        <div class="filters" aria-label="Lesson categories">
+          <button [attr.aria-pressed]="!group()" (click)="selectGroup('')">
+            All topics
+          </button>
+          @for (g of groups; track g) {
+            <button
+              (click)="selectGroup(g)"
+              [attr.aria-pressed]="group() === g"
+            >
+              {{ g }}
+            </button>
+          }
+        </div>
       }
-      <div class="library" [class.compact]="page() === 'notes'">
+      <div class="library" id="library" [class.compact]="page() === 'notes'">
         @for (section of sections(); track section.group) {
           <section>
-            <h2>{{ section.group }}</h2>
+            <h2>
+              <span
+                class="symbol"
+                [attr.data-index]="groups.indexOf(section.group)"
+                ><ui-icon
+                  [name]="topicIcons[groups.indexOf(section.group)]" /></span
+              >{{ section.group
+              }}<span class="quantity">{{ section.items.length }}</span>
+            </h2>
             <div class="list">
               @for (t of section.items; track t.id) {
-                <a [href]="'#' + t.id"
+                <a (click)="rememberPosition()" [href]="'#' + t.id"
                   ><div>
                     <strong>{{ t.title }}</strong>
                     <p>{{ page() === "notes" ? t.summary : t.question }}</p>
@@ -139,13 +213,32 @@
   } @else if (page() === "quiz") {
     <h1>Interview practice</h1>
     <p>
-      Choose an answer to see the reasoning. You can open any related lesson and
-      come back.
+      Start with three questions. Missed topics come back in your next round.
     </p>
+    @if (!answers().length && questions.length >= 3) {
+      <div class="rounds">
+        <button
+          [attr.aria-pressed]="questions.length === 3"
+          (click)="begin('short')"
+        >
+          Quick round · 3</button
+        ><button
+          [attr.aria-pressed]="questions.length === catalog.length"
+          (click)="begin('all')"
+        >
+          Full practice · {{ catalog.length }}
+        </button>
+      </div>
+    }
     <section class="card quiz">
       @if (index() < questions.length) {
         @let q = questions[index()];
         <small>Question {{ index() + 1 }} of {{ questions.length }}</small>
+        <progress
+          [value]="answers().length"
+          [max]="questions.length"
+          aria-label="Answers given"
+        ></progress>
         <h2>{{ q.prompt }}</h2>
         <div class="answers">
           @for (a of q.choices; track a; let i = $index) {
@@ -171,7 +264,7 @@
           </p>
           <div class="row">
             <a [href]="'#' + q.id">Review lesson</a
-            ><button class="primary push" (click)="index.set(index() + 1)">
+            ><button class="primary push" (click)="advance()">
               {{
                 index() + 1 === questions.length
                   ? "View score"
@@ -182,7 +275,13 @@
           </div>
         }
       } @else {
-        <h2>{{ score() }} of {{ questions.length }} correct</h2>
+        <div class="score" role="status">
+          <span>✦</span>
+          <h2>
+            {{ wrong().length ? "Round complete" : "Every answer correct!" }}
+          </h2>
+          <p>{{ score() }} of {{ questions.length }} correct</p>
+        </div>
         @for (q of questions; track q.id; let i = $index) {
           @if (answers()[i] !== q.correct) {
             <p>
@@ -190,14 +289,24 @@
             </p>
           }
         }
-        <button class="primary" (click)="answers.set([]); index.set(0)">
-          Try again
-        </button>
+        <div class="row rounds">
+          @if (wrong().length) {
+            <button class="primary" (click)="begin('retry')">
+              Retry missed ({{ wrong().length }})
+            </button>
+          }
+          <button class="square" (click)="begin('short')">New round</button
+          ><a href="#home">Lessons</a>
+        </div>
       }
     </section>
   } @else {
     <div class="row tools">
-      <a href="#home"><ui-icon name="ArrowLeft" />All lessons</a>
+      <a [href]="'#' + origin()"
+        ><ui-icon name="ArrowLeft" />{{
+          origin() === "home" ? "All lessons" : pages[origin()]
+        }}</a
+      >
       <button
         class="square push"
         [attr.aria-pressed]="saved().includes(id())"
@@ -215,7 +324,7 @@
       <section class="walk card">
         <div class="steps">
           @for (item of g.steps; track item.label; let i = $index) {
-            <button [attr.aria-pressed]="step() === i" (click)="step.set(i)">
+            <button [attr.aria-pressed]="step() === i" (click)="setStep(i)">
               <span>{{ i + 1 }}</span>{{ item.label }}
             </button>
             @if (i !== 2) {
@@ -236,12 +345,12 @@
             >Official docs <ui-icon name="ExternalLink"
           /></a>
           @if (step() < 2) {
-            <button class="primary push" (click)="step.set(step() + 1)">
+            <button class="primary push" (click)="setStep(step() + 1)">
               Next step <ui-icon name="ArrowRight" />
             </button>
           } @else {
-            <button class="push" (click)="step.set(0)">
-              <ui-icon name="RotateCcw" />Start over
+            <button class="primary push" (click)="checkFocus()">
+              Check yourself <ui-icon name="ArrowRight" />
             </button>
           }
         </div>
@@ -280,7 +389,7 @@
           </p>
         </section>
       }
-      <section class="card exercise">
+      <section class="card exercise" id="check" tabindex="-1">
         <small>Check your understanding</small>
         <h2>{{ g.prompt }}</h2>
         <div class="answers">
@@ -288,7 +397,8 @@
             <button
               class="square"
               [attr.aria-pressed]="choice() === i"
-              (click)="choice.set(i)"
+              (click)="check(i)"
+              [class.correct]="choice() === i && choice() === g.correct"
             >
               {{ a }}
             </button>
@@ -297,7 +407,7 @@
         @if (choice() !== -1) {
           <p role="status" class="explain">
             <strong>{{
-              choice() === g.correct ? "Correct." : "Try again."
+              choice() === g.correct ? "Correct!" : "Try again."
             }}</strong>
             {{ g.reason }}
           </p>
@@ -533,19 +643,30 @@
         <p>{{ lesson().answer }}</p>
       </details>
     }
+    @if (badge()) {
+      <div role="status" class="reward">
+        <span>★</span>{{ badge() }} <a href="#home">See progress</a>
+      </div>
+    }
     <div class="row bottom">
-      <button
-        class="square"
-        [attr.aria-pressed]="done().includes(id())"
-        (click)="toggle('done', id())"
-      >
-        <ui-icon name="Check" />{{
-          done().includes(id()) ? "Reviewed" : "Mark reviewed"
-        }}
-      </button>
-      <a class="push" [href]="'#' + (next()?.id || 'quiz')"
-        >{{ next()?.title || "Practice" }}<ui-icon name="ArrowRight"
-      /></a>
+      @if (!today().includes(id())) {
+        <button class="square" (click)="review(id())">
+          <ui-icon name="Check" />Mark reviewed
+        </button>
+      } @else {
+        <span class="reviewed"
+          ><ui-icon name="CircleCheck" />Reviewed today</span
+        >
+      }
+      @if (next(); as n) {
+        <a class="push primary" [href]="'#' + n.id"
+          >Next · {{ n.title }} <ui-icon name="ArrowRight"
+        /></a>
+      } @else {
+        <a class="push primary" href="#quiz"
+          >Practice <ui-icon name="ArrowRight"
+        /></a>
+      }
     </div>
   }
   <footer>
