@@ -1,0 +1,86 @@
+import { Component, ElementRef, effect, inject, input } from "@angular/core";
+import {
+  createElement,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  Bookmark,
+  BookOpen,
+  Layers,
+  ArrowRight,
+  ArrowLeft,
+  ArrowRightLeft,
+  Clock3,
+  Play,
+  Pause,
+  RotateCcw,
+  Copy,
+  Check,
+  ChevronRight,
+  ChevronDown,
+  CodeXml,
+  Lightbulb,
+  Search,
+  SlidersHorizontal,
+  GitMerge,
+  ListOrdered,
+  Shield,
+  MousePointer2,
+  ExternalLink,
+  GraduationCap,
+  FlaskConical,
+  PanelLeft,
+  Zap,
+  CircleCheck,
+} from "lucide";
+const icons = {
+  Sun,
+  Moon,
+  Menu,
+  X,
+  Bookmark,
+  BookOpen,
+  Layers,
+  ArrowRight,
+  ArrowLeft,
+  ArrowRightLeft,
+  Clock3,
+  Play,
+  Pause,
+  RotateCcw,
+  Copy,
+  Check,
+  ChevronRight,
+  ChevronDown,
+  CodeXml,
+  Lightbulb,
+  Search,
+  SlidersHorizontal,
+  GitMerge,
+  ListOrdered,
+  Shield,
+  MousePointer2,
+  ExternalLink,
+  GraduationCap,
+  FlaskConical,
+  PanelLeft,
+  Zap,
+  CircleCheck,
+};
+@Component({
+  selector: "ui-icon",
+  template: "",
+  host: { "aria-hidden": "true" },
+})
+export class Icon {
+  name = input.required<keyof typeof icons>();
+  private host = inject(ElementRef);
+  constructor() {
+    effect(() =>
+      this.host.nativeElement.replaceChildren(
+        createElement(icons[this.name()]),
+      ),
+    );
+  }
+}

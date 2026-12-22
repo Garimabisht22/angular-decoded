@@ -1,0 +1,459 @@
+<a href="#content" class="skip" (click)="$event.preventDefault(); main.focus()"
+  >Skip to lesson</a
+>
+@if (menu()) {
+  <button class="scrim" aria-label="Close menu" (click)="close()"></button>
+}
+<aside [class.open]="menu()" (click)="close()">
+  <a class="brand" href="#lab"
+    ><img src="mark.svg" alt="" />Angular <span>Decoded</span></a
+  >
+  <nav>
+    <small>Workspace</small>
+    @for (l of links; track l; let i = $index) {
+      <a [href]="'#' + l" [class.active]="page() === l"
+        ><ui-icon [name]="linkIcons[i]" />{{ pages[l] }}
+        @if (l === "saved") {
+          <b>{{ saved().length }}</b>
+        }
+      </a>
+    }
+    <hr />
+    <small>RxJS operators</small>
+    @for (o of ops; track o; let i = $index) {
+      <a
+        class="oplink"
+        [href]="'#' + o"
+        [attr.aria-current]="op() === o && page() === 'lab' ? 'page' : null"
+        ><ui-icon [name]="icons[i]" />{{ o }}
+        @if (done().includes(o)) {
+          <ui-icon name="CircleCheck" />
+        }
+      </a>
+    }
+  </nav>
+  <div class="progress">
+    <strong>Study progress</strong><span>{{ done().length }} / 4</span
+    ><progress
+      max="4"
+      [value]="done().length"
+      aria-label="Lessons reviewed"
+    ></progress
+    >Operators reviewed
+  </div>
+  <a class="repo" href="https://github.com/Garimabisht22/angular-decoded"
+    >View on GitHub <ui-icon name="ExternalLink"
+  /></a>
+</aside>
+<header>
+  <button
+    class="mobile"
+    aria-label="Toggle navigation"
+    [attr.aria-expanded]="menu()"
+    (click)="menu.set(!menu())"
+  >
+    <ui-icon name="Menu" />
+  </button>
+  <div class="crumb">
+    Learn <ui-icon name="ChevronRight" />
+    <strong>{{ page() === "lab" ? "RxJS" : pages[page()] }}</strong>
+  </div>
+  <div class="search">
+    <ui-icon name="Search" /><input
+      id="find"
+      type="search"
+      placeholder="Search concepts..."
+      aria-label="Search concepts"
+      [value]="query()"
+      (focus)="searching.set(true)"
+      (click)="searching.set(true)"
+      (input)="query.set($any($event.target).value); searching.set(true)"
+      (keydown.enter)="matches().length && choose(matches()[0])"
+    /><kbd>/</kbd>
+    @if (searching()) {
+      <div class="results">
+        @for (o of matches(); track o) {
+          <a [href]="'#' + o" (click)="close()"
+            >{{ o }} · {{ lessons[o].use }}</a
+          >
+        } @empty {
+          <p>No match. Try “search” or “uploads”.</p>
+        }
+      </div>
+    }
+  </div>
+  <button
+    class="square"
+    (click)="theme()"
+    [attr.aria-pressed]="dark()"
+    aria-label="Dark theme"
+  >
+    <ui-icon [name]="dark() ? 'Sun' : 'Moon'" />
+  </button>
+</header>
+<main id="content" #main tabindex="-1">
+  @if (page() === "lab") {
+    <div class="intro">
+      <div>
+        <h1>RxJS Playground</h1>
+        <p>See how four operators handle the same stream of requests.</p>
+      </div>
+      <svg aria-hidden="true" class="art" viewBox="0 0 260 90">
+        <defs>
+          <pattern
+            id="dots"
+            width="12"
+            height="12"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="2" cy="2" r="1" fill="currentColor" opacity=".24" />
+          </pattern>
+        </defs>
+        <rect width="260" height="90" fill="url(#dots)" />
+        <g fill="none" stroke-width="2.5" stroke-linecap="round">
+          <path stroke="#9c83ff" d="M5 61C75 61 55 18 115 18S171 71 250 71" />
+          <path stroke="#37baa8" d="M18 26C74 26 79 68 131 68S189 19 245 19" />
+          <path stroke="#6746dc" d="M6 45H245" />
+        </g>
+        @for (x of [34, 112, 201]; track x) {
+          <circle
+            [attr.cx]="x"
+            cy="45"
+            r="6"
+            fill="#6946df"
+            stroke="var(--surface)"
+            stroke-width="2"
+          />
+        }
+        <circle cx="115" cy="18" r="7" fill="#aa8cff" />
+        <circle cx="131" cy="68" r="7" fill="#22ad9a" />
+        <circle cx="245" cy="19" r="5" fill="#22ad9a" />
+      </svg>
+    </div>
+    <div class="tabs">
+      @for (o of ops; track o; let i = $index) {
+        <a [href]="'#' + o" [class.active]="op() === o"
+          ><ui-icon [name]="icons[i]" />{{ o }}</a
+        >
+      }
+    </div>
+    <section class="card lab">
+      <div class="row">
+        <h2>{{ op() }}</h2>
+        <span class="tag">{{ lesson().title }}</span>
+        <button
+          class="square push"
+          aria-label="Bookmark lesson"
+          [attr.aria-pressed]="saved().includes(op())"
+          (click)="toggle('saved', op())"
+        >
+          <ui-icon name="Bookmark" />
+        </button>
+      </div>
+      <p>{{ lesson().rule }}</p>
+      <div class="chart" [class.dense]="trace().span / gap() > 7">
+        <div class="plot">
+          <div class="lane">
+            <strong>Input</strong>
+            <div class="track input">
+              @for (t of trace().tasks; track t.id) {
+                <span
+                  class="bubble"
+                  [attr.data-id]="t.id"
+                  [class.future]="time() < t.arrival"
+                  [style.left.%]="pct(t.arrival)"
+                  >{{ t.id }}</span
+                >
+              }
+            </div>
+            <small>Time →</small>
+          </div>
+          @for (t of trace().tasks; track t.id) {
+            <div class="lane" [attr.data-id]="t.id">
+              <span class="label">Request {{ t.id }}</span>
+              <div class="track">
+                @if (t.start !== undefined) {
+                  @if (t.start > t.arrival) {
+                    <span
+                      class="queue"
+                      [style.left.%]="pct(t.arrival)"
+                      [style.width.%]="pct(t.start - t.arrival)"
+                    ></span>
+                  }
+                  <div
+                    class="block"
+                    [style.left.%]="pct(t.start)"
+                    [style.width.%]="pct(t.end! - t.start)"
+                  >
+                    <div
+                      [style.width.%]="
+                        time() >= t.end!
+                          ? 100
+                          : time() <= t.start
+                            ? 0
+                            : (100 * (time() - t.start)) / (t.end! - t.start)
+                      "
+                    ></div>
+                    @if (time() >= t.end!) {
+                      <span [class.cancel]="t.result === 'Cancelled'"
+                        ><ui-icon
+                          [name]="t.result === 'Cancelled' ? 'X' : 'Check'"
+                      /></span>
+                    }
+                  </div>
+                } @else if (time() >= t.arrival) {
+                  <span class="ignored" [style.left.%]="pct(t.arrival)">×</span>
+                }
+              </div>
+              <strong class="state" [attr.data-state]="status(t)">{{
+                status(t)
+              }}</strong>
+            </div>
+          }
+          <div class="lane">
+            <strong>Output</strong>
+            <div class="track output">
+              @for (t of trace().output; track t.id) {
+                @if (time() >= t.end!) {
+                  <span
+                    [attr.data-id]="t.id"
+                    class="bubble"
+                    [style.left.%]="pct(t.end!)"
+                    >{{ t.id }}</span
+                  >
+                }
+              }
+            </div>
+            <strong>{{ getOutput() }}</strong>
+          </div>
+          <div class="grid">
+            @for (tick of ticks(); track tick) {
+              <span [style.left.%]="pct(tick)"
+                ><em>{{ tick / 1000 }}s</em></span
+              >
+            }
+            @if (time() < trace().span) {
+              <b [style.left.%]="pct(time())"></b>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="primary" (click)="play()">
+          <ui-icon [name]="playing() ? 'Pause' : 'Play'" />{{
+            playing() ? "Pause" : time() === trace().span ? "Replay" : "Play"
+          }}
+        </button>
+        <button
+          class="icon"
+          aria-label="Rewind"
+          (click)="pause(); cursor.set(0)"
+        >
+          <ui-icon name="RotateCcw" />
+        </button>
+        <input
+          type="range"
+          aria-label="Timeline"
+          min="0"
+          [max]="trace().span"
+          step="10"
+          [value]="time()"
+          (input)="pause(); cursor.set(+$any($event.target).value)"
+        />
+        <code>{{ (time() / 1000).toFixed(1) }}s</code>
+        <select
+          [value]="speed()"
+          aria-label="Playback speed"
+          (change)="speed.set(+$any($event.target).value)"
+        >
+          <option value="1">1×</option>
+          <option value=".5">0.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+      <details class="settings">
+        <summary>
+          <ui-icon name="SlidersHorizontal" /> Request settings
+          <span
+            >{{ duration() / 1000 }}s duration · {{ gap() / 1000 }}s apart</span
+          ><ui-icon name="ChevronDown" />
+        </summary>
+        <div class="options">
+          <label
+            >Duration
+            <select
+              (change)="duration.set(+$any($event.target).value); reset()"
+            >
+              @for (d of [2400, 600, 1500, 3200]; track d) {
+                <option [value]="d" [selected]="duration() === d">
+                  {{ d / 1000 }}s
+                </option>
+              }
+            </select></label
+          >
+          <label
+            >Input interval
+            <select (change)="gap.set(+$any($event.target).value); reset()">
+              @for (g of [1000, 700, 1800]; track g) {
+                <option [value]="g" [selected]="gap() === g">
+                  {{ g / 1000 }}s
+                </option>
+              }
+            </select></label
+          >
+          <label
+            ><input
+              type="checkbox"
+              [checked]="slow()"
+              (change)="slow.set(!slow()); reset()"
+            />
+            Double A’s duration</label
+          >
+        </div>
+      </details>
+    </section>
+    <details class="reading card">
+      <summary>
+        <ui-icon name="BookOpen" />How to read this run
+        <ui-icon name="ChevronDown" />
+      </summary>
+      <p>
+        Each letter is a new input. A solid bar shows an active subscription. A
+        dotted line shows time spent waiting. In this simulation each request
+        emits once, then completes.
+      </p>
+      @for (t of trace().tasks; track t.id) {
+        <p>{{ describe(t) }}</p>
+      }
+    </details>
+    <div class="below">
+      <section class="card note">
+        <h3><ui-icon name="Lightbulb" /> Quick revision</h3>
+        <small>Use it for</small>
+        <h2>{{ lesson().use }}</h2>
+        <p>{{ lesson().why }}</p>
+        <small>Watch out</small>
+        <p>{{ lesson().mistake }}</p>
+      </section>
+      <section class="code">
+        <div class="row">
+          <ui-icon name="CodeXml" /> Angular · TypeScript<button
+            class="push"
+            (click)="copy()"
+          >
+            <ui-icon name="Copy" />{{ copied() || "Copy" }}
+          </button>
+        </div>
+        <pre><code>@for(token of lesson().code.split(op());track $index){@if($index){<b>{{op()}}</b>}{{token}}}</code></pre>
+      </section>
+    </div>
+    <details class="card question" [open]="false">
+      <summary>
+        <ui-icon name="GraduationCap" />{{ lesson().question
+        }}<ui-icon name="ChevronDown" />
+      </summary>
+      <p>{{ lesson().answer }}</p>
+    </details>
+    <div class="row bottom">
+      <button
+        class="square"
+        [attr.aria-pressed]="done().includes(op())"
+        (click)="toggle('done', op())"
+      >
+        <ui-icon name="Check" />{{
+          done().includes(op()) ? "Reviewed" : "Mark reviewed"
+        }}
+      </button>
+      <a class="push" [href]="'#' + (ops[ops.indexOf(op()) + 1] || 'quiz')"
+        >{{ ops[ops.indexOf(op()) + 1] || "Interview practice" }}
+        <ui-icon name="ArrowRight"
+      /></a>
+    </div>
+  } @else if (page() === "quiz") {
+    <h1>Interview practice</h1>
+    <p>Choose an operator, then explain your reasoning aloud.</p>
+    <section class="card quiz">
+      @if (index() < questions.length) {
+        @let q = questions[index()];
+        ><small>Question {{ index() + 1 }} of {{ questions.length }}</small>
+        <h2>{{ q.text }}</h2>
+        <div class="choices">
+          @for (o of ops; track o) {
+            <button
+              class="square"
+              [attr.aria-pressed]="answers()[index()] === o"
+              [disabled]="!!answers()[index()]"
+              (click)="answer(o)"
+            >
+              {{ o }}
+            </button>
+          }
+        </div>
+        @if (answers()[index()]) {
+          <p role="status">
+            <strong>{{
+              answers()[index()] === q.op
+                ? "Correct."
+                : "Best choice: " + q.op + "."
+            }}</strong>
+            {{ lessons[q.op].rule }}
+          </p>
+          <button class="primary" (click)="index.set(index() + 1)">
+            {{ index() === 3 ? "View score" : "Next question" }}
+            <ui-icon name="ArrowRight" />
+          </button>
+        }
+      } @else {
+        <h2>{{ score() }} of 4 correct</h2>
+        @for (q of questions; track q.op; let i = $index) {
+          <p>
+            {{ q.op === answers()[i] ? "Correct" : "Review" }} ·
+            <a [href]="'#' + q.op">{{ q.op }}</a>
+          </p>
+        }
+        <button class="primary" (click)="answers.set([]); index.set(0)">
+          Try again
+        </button>
+      }
+    </section>
+  } @else {
+    <h1>{{ pages[page()] }}</h1>
+    <p>
+      {{
+        page() === "notes"
+          ? "Four ways to handle overlapping work. Compare the defaults at a glance."
+          : "Lessons saved in this browser."
+      }}
+    </p>
+    @if (page() === "saved" && !saved().length) {
+      <p>
+        Use the bookmark icon beside an operator to save it here.
+        <a href="#lab">Open playground</a>
+      </p>
+    }
+    @for (o of ops; track o) {
+      @if (page() === "notes" || saved().includes(o)) {
+        <section class="card recap">
+          <div class="row">
+            <a [href]="'#' + o">{{ o }} <ui-icon name="ArrowRight" /></a
+            ><span class="tag">{{ lessons[o].title }}</span
+            ><button
+              class="square push"
+              [attr.aria-pressed]="saved().includes(o)"
+              [attr.aria-label]="'Bookmark ' + o"
+              (click)="toggle('saved', o)"
+            >
+              <ui-icon name="Bookmark" />
+            </button>
+          </div>
+          <p>{{ lessons[o].rule }}</p>
+          <strong>{{ lessons[o].use }}</strong> · {{ lessons[o].mistake }}
+        </section>
+      }
+    }
+  }
+  <footer>
+    Angular Decoded · Built by
+    <a href="https://github.com/Garimabisht22">Garima Bisht</a>
+  </footer>
+</main>
