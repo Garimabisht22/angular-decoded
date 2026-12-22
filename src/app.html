@@ -172,9 +172,14 @@
           }
         </div>
       }
-      <div class="library" id="library" [class.compact]="page() === 'notes'">
+      <div
+        class="library"
+        [class.gallery]="page() === 'home'"
+        id="library"
+        [class.compact]="page() === 'notes'"
+      >
         @for (section of sections(); track section.group) {
-          <section>
+          <section [attr.data-group]="groups.indexOf(section.group)">
             <h2>
               <span
                 class="symbol"
@@ -186,19 +191,24 @@
             </h2>
             <div class="list">
               @for (t of section.items; track t.id) {
-                <a (click)="rememberPosition()" [href]="'#' + t.id"
-                  ><div>
-                    <strong>{{ t.title }}</strong>
-                    <p>{{ page() === "notes" ? t.summary : t.question }}</p>
-                  </div>
-                  @if (done().includes(t.id)) {
-                    <span aria-label="Reviewed"
-                      ><ui-icon name="CircleCheck"
-                    /></span>
-                  } @else {
-                    <ui-icon name="ChevronRight" />
+                <article>
+                  @if (page() === "home") {
+                    <concept-film [topic]="t.id" [mini]="true" />
                   }
-                </a>
+                  <a (click)="rememberPosition()" [href]="'#' + t.id"
+                    ><div>
+                      <strong>{{ t.title }}</strong>
+                      <p>{{ page() === "notes" ? t.summary : t.question }}</p>
+                    </div>
+                    @if (done().includes(t.id)) {
+                      <span aria-label="Reviewed"
+                        ><ui-icon name="CircleCheck"
+                      /></span>
+                    } @else {
+                      <ui-icon name="ChevronRight" />
+                    }
+                  </a>
+                </article>
               }
             </div>
           </section>
@@ -320,45 +330,69 @@
     @if (guide(); as g) {
       <small>{{ g.title }}</small>
       <h1>{{ g.question }}</h1>
-      <p class="lead">{{ g.summary }}</p>
+      <div class="modes" aria-label="Lesson views">
+        @for (view of ["Watch", "Try it", "Code"]; track view) {
+          <button
+            [attr.aria-pressed]="panel() === view"
+            (click)="panel.set(view)"
+          >
+            <ui-icon
+              [name]="
+                view === 'Watch'
+                  ? 'Play'
+                  : view === 'Code'
+                    ? 'CodeXml'
+                    : 'MousePointer2'
+              "
+            />{{ view }}
+          </button>
+        }
+      </div>
       @for (topic of [g.id]; track topic) {
-        <lesson-visual [id]="topic" />
+        @if (panel() === "Watch") {
+          <concept-film [topic]="topic" />
+          <p class="takeaway"><ui-icon name="Lightbulb" />{{ g.summary }}</p>
+        } @else if (panel() === "Try it") {
+          <lesson-visual [id]="topic" />
+        }
       }
-      <section class="walk card">
-        <h3><ui-icon name="CodeXml" />Follow the code</h3>
-        <div class="steps">
-          @for (item of g.steps; track item.label; let i = $index) {
-            <button [attr.aria-pressed]="step() === i" (click)="setStep(i)">
-              <span>{{ i + 1 }}</span>{{ item.label }}
-            </button>
-            @if (i !== 2) {
-              <ui-icon name="ChevronRight" />
+      @if (panel() === "Code") {
+        <section class="walk card">
+          <h3><ui-icon name="CodeXml" />Follow the code</h3>
+          <div class="steps">
+            @for (item of g.steps; track item.label; let i = $index) {
+              <button [attr.aria-pressed]="step() === i" (click)="setStep(i)">
+                <span>{{ i + 1 }}</span>{{ item.label }}
+              </button>
+              @if (i !== 2) {
+                <ui-icon name="ChevronRight" />
+              }
             }
-          }
-        </div>
-        @let s = g.steps[step()];
-        <div aria-live="polite">
-          <div class="code">
-            <div class="row">{{ s.caption }}</div>
-            <pre><code>{{s.code}}</code></pre>
           </div>
-          <p>{{ s.text }}</p>
-        </div>
-        <div class="row advance">
-          <a [href]="g.url" target="_blank" rel="noopener"
-            >Official docs <ui-icon name="ExternalLink"
-          /></a>
-          @if (step() < 2) {
-            <button class="primary push" (click)="setStep(step() + 1)">
-              Next step <ui-icon name="ArrowRight" />
-            </button>
-          } @else {
-            <button class="primary push" (click)="checkFocus()">
-              Check yourself <ui-icon name="ArrowRight" />
-            </button>
-          }
-        </div>
-      </section>
+          @let s = g.steps[step()];
+          <div aria-live="polite">
+            <div class="code">
+              <div class="row">{{ s.caption }}</div>
+              <pre><code>{{s.code}}</code></pre>
+            </div>
+            <p>{{ s.text }}</p>
+          </div>
+          <div class="row advance">
+            <a [href]="g.url" target="_blank" rel="noopener"
+              >Official docs <ui-icon name="ExternalLink"
+            /></a>
+            @if (step() < 2) {
+              <button class="primary push" (click)="setStep(step() + 1)">
+                Next step <ui-icon name="ArrowRight" />
+              </button>
+            } @else {
+              <button class="primary push" (click)="checkFocus()">
+                Check yourself <ui-icon name="ArrowRight" />
+              </button>
+            }
+          </div>
+        </section>
+      }
       <section class="card exercise" id="check" tabindex="-1">
         <small>Check your understanding</small>
         <h2>{{ g.prompt }}</h2>

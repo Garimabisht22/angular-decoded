@@ -5,6 +5,7 @@ import { lessons } from "./lessons";
 import { Icon } from "./icon";
 import { catalog, groups, questions, searchLessons } from "./catalog";
 import { guides } from "./guides";
+import { Movie } from "./movie";
 import { Visual } from "./visual";
 import { localDay, roundIds, suggest } from "./study";
 const pages = {
@@ -26,7 +27,7 @@ function restore(key: string): string[] {
 }
 @Component({
   selector: "app-root",
-  imports: [Icon, Visual],
+  imports: [Icon, Visual, Movie],
   templateUrl: "./app.html",
 })
 class App {
@@ -35,6 +36,7 @@ class App {
   catalog = catalog;
   groups = groups;
   id = signal("");
+  panel = signal("Watch");
   step = signal(0);
   choice = signal(-1);
   guide = computed(() => guides.find((g) => g.id === this.id()));
@@ -230,7 +232,10 @@ class App {
           : (this.links.find((l) => l === id) ?? "home"),
     );
     this.op.set(operator ?? "switchMap");
+    this.panel.set("Watch");
     this.reset();
+    if (operator && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      this.play();
     this.refreshDay();
     this.badge.set("");
     const isTopic = !!this.guide() || !!operator;

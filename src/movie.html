@@ -1,0 +1,75 @@
+<section class="film" [class.mini]="mini()" aria-label="Animated example">
+  <div class="theater">
+    @if (!mini()) {
+      <div class="bill">
+        <span>◉ &nbsp; Watch it happen</span
+        ><span>Step {{ scene() + 1 }} of 3</span>
+      </div>
+    }
+    <canvas
+      #screen
+      [width]="mini() ? 660 : 1320"
+      [height]="mini() ? 240 : 480"
+      aria-hidden="true"
+    ></canvas>
+    @if (!mini() || started()) {
+      <div class="caption" aria-live="polite">
+        {{ captions[topic()][scene()] }}
+      </div>
+      <div class="transport">
+        <button
+          class="start"
+          (click)="play()"
+          [attr.aria-label]="playing() ? 'Pause animation' : 'Play animation'"
+        >
+          <ui-icon [name]="playing() ? 'Pause' : 'Play'" />{{
+            playing()
+              ? "Pause"
+              : time() === duration && !mini()
+                ? "Replay"
+                : "Play"
+          }}
+        </button>
+        <input
+          aria-label="Animation timeline"
+          [attr.aria-valuetext]="captions[topic()][scene()]"
+          type="range"
+          min="0"
+          [max]="duration"
+          [value]="time()"
+          step="50"
+          (input)="seek(+$any($event.target).value)"
+          [style.--pos]="(time() / duration) * 100 + '%'"
+        />
+        <button
+          aria-label="Restart animation"
+          class="rewind"
+          (click)="seek(0); play()"
+        >
+          <ui-icon name="RotateCcw" />
+        </button>
+      </div>
+    } @else {
+      <button
+        class="preview"
+        [attr.aria-label]="'Play preview for ' + topic()"
+        (click)="seek(0); play()"
+      >
+        <ui-icon name="Play" />Preview
+      </button>
+    }
+  </div>
+  @if (!mini()) {
+    <div class="scenes">
+      @for (line of captions[topic()]; track line; let i = $index) {
+        <button
+          [attr.aria-pressed]="scene() === i"
+          [attr.aria-label]="'Show step ' + (i + 1) + '. ' + line"
+          (click)="seek(i * 3500 + 3000)"
+        >
+          <b>{{ i + 1 }}</b> {{ ["Start", "Change", "Result"][i] }}
+        </button>
+      }
+    </div>
+  }
+</section>

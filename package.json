@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "node --test test/*.test.mjs",
-    "build:pages": "ng build --base-href /angular-decoded/"
+    "build:pages": "ng build --base-href /angular-decoded/ --output-hashing=all"
   },
   "type": "module",
   "dependencies": {

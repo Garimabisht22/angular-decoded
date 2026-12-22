@@ -17,7 +17,11 @@ Progress, themes, bookmarks and missed topics live in this browser. Clearing sit
 
 ## Learn by changing one thing
 
-Each of the 16 guides starts with an interactive example. The four RxJS lessons use the timeline below. All examples run locally in your browser.
+Press **Preview** on a lesson tile to play a short animation in the library. Open a guide and switch between **Watch** for a captioned movie, **Try it** for a hands-on experiment and **Code** for the walkthrough. Pause, drag the timeline or select one of the three steps to inspect a moment. With reduced motion enabled, use Play or step through manually.
+
+![Animation showing npm start, Angular CLI and the local server](lesson-preview.gif)
+
+The four RxJS lessons use the adjustable timeline below. The [Canvas renderer](src/illustrate.ts) draws scenes from playback time, so seeking works in either direction. [Story captions](src/stories.ts) explain the example without relying on motion. All examples run locally in your browser.
 
 ![Compare a build command with the development server in the interactive command diagram](command-flow.png)
 
