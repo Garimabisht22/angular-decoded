@@ -3,17 +3,22 @@ import { bootstrapApplication } from "@angular/platform-browser";
 import { operators, simulate, type Operator, type Task } from "./trace";
 import { lessons } from "./lessons";
 import { Icon } from "./icon";
+import { catalog, groups, questions, searchLessons } from "./catalog";
+import { guides } from "./guides";
+import { installOutcome } from "./install";
 const pages = {
-  lab: "Playground",
+  home: "Lessons",
   notes: "Quick revision",
-  saved: "Bookmarks",
-  quiz: "Interview practice",
+  quiz: "Practice",
+  saved: "Saved",
 };
-type Page = keyof typeof pages;
-function restore(key: string): Operator[] {
+type Page = keyof typeof pages | "lab" | "guide";
+function restore(key: string): string[] {
   try {
     const list = JSON.parse(localStorage.getItem("ad-" + key) || "[]");
-    return operators.filter((x) => Array.isArray(list) && list.includes(x));
+    return catalog
+      .map((t) => t.id)
+      .filter((x) => Array.isArray(list) && list.includes(x));
   } catch {
     return [];
   }
@@ -21,13 +26,19 @@ function restore(key: string): Operator[] {
 @Component({ selector: "app-root", imports: [Icon], templateUrl: "./app.html" })
 class App {
   pages = pages;
-  links = ["lab", "notes", "quiz", "saved"] as const;
-  linkIcons = [
-    "FlaskConical",
-    "BookOpen",
-    "GraduationCap",
-    "Bookmark",
-  ] as const;
+  links = ["home", "notes", "quiz", "saved"] as const;
+  catalog = catalog;
+  groups = groups;
+  id = signal("");
+  step = signal(0);
+  choice = signal(-1);
+  guide = computed(() => guides.find((g) => g.id === this.id()));
+  next = computed(
+    () => catalog[catalog.findIndex((t) => t.id === this.id()) + 1],
+  );
+  locked = signal<"7.5.0" | "7.8.2">("7.5.0");
+  command = signal<"npm ci" | "npm install">("npm ci");
+  outcome = computed(() => installOutcome(this.locked(), this.command()));
   icons = ["ArrowRightLeft", "GitMerge", "ListOrdered", "Shield"] as const;
   ops = operators;
   lessons = lessons;
@@ -35,7 +46,7 @@ class App {
   op = signal<Operator>("switchMap");
   lesson = computed(() => lessons[this.op()]);
   dark = signal(document.documentElement.classList.contains("dark"));
-  menu = signal(false);
+
   saved = signal(restore("saved"));
   done = signal(restore("done"));
   copied = signal("");
@@ -56,75 +67,77 @@ class App {
   time = computed(() => this.cursor() ?? this.trace().span);
   frame = 0;
   query = signal("");
-  searching = signal(false);
   matches = computed(() =>
-    operators.filter((o) =>
-      [o, lessons[o].use, lessons[o].title, lessons[o].rule]
-        .join(" ")
-        .toLowerCase()
-        .includes(this.query().trim().toLowerCase()),
+    searchLessons(this.query()).filter(
+      (t) => this.page() !== "saved" || this.saved().includes(t.id),
     ),
   );
+  sections = computed(() =>
+    groups
+      .map((group) => ({
+        group,
+        items: this.matches().filter((t) => t.group === group),
+      }))
+      .filter((s) => s.items.length),
+  );
   index = signal(0);
-  answers = signal<Operator[]>([]);
-  questions = [
-    {
-      text: "A submit button should ignore extra clicks until the current request finishes. Which operator fits?",
-      op: "exhaustMap",
-    },
-    {
-      text: "A user types three queries. When a new one arrives, older results should no longer update the view.",
-      op: "switchMap",
-    },
-    {
-      text: "Each document change must be saved after the previous save completes. Which operator preserves that order?",
-      op: "concatMap",
-    },
-    {
-      text: "Several files can upload concurrently. You want each result as soon as it arrives.",
-      op: "mergeMap",
-    },
-  ] as const;
+  answers = signal<number[]>([]);
+  questions = questions;
+  title(id: string) {
+    return catalog.find((t) => t.id === id)?.title;
+  }
   constructor() {
     this.route();
   }
   @HostListener("window:hashchange") route() {
     const path = location.hash.slice(1);
-    this.page.set(this.links.find((l) => l === path) ?? "lab");
-    this.op.set(operators.find((o) => o === path) ?? "switchMap");
+    const id = path === "lab" ? "switchMap" : path;
+    this.id.set(id);
+    const operator = operators.find((o) => o === id);
+    this.page.set(
+      operator
+        ? "lab"
+        : this.guide()
+          ? "guide"
+          : (this.links.find((l) => l === id) ?? "home"),
+    );
+    this.op.set(operator ?? "switchMap");
     this.reset();
-    this.close();
-    window.scrollTo(0, 0);
-    document.title =
-      (this.page() === "lab"
-        ? this.op() + " · RxJS Playground"
-        : pages[this.page()]) + " | Angular Decoded";
-  }
-  @HostListener("document:keydown.escape") close() {
-    this.menu.set(false);
-    this.searching.set(false);
+    this.step.set(0);
+    this.choice.set(-1);
     this.query.set("");
-  }
-  @HostListener("document:click", ["$event"]) outside(e: MouseEvent) {
-    if (!(e.target as HTMLElement).closest(".search"))
-      this.searching.set(false);
+    this.locked.set("7.5.0");
+    this.command.set("npm ci");
+    document
+      .querySelectorAll("details[open]")
+      .forEach((d) => d.removeAttribute("open"));
+    window.scrollTo(0, 0);
+    const page = this.page();
+    document.title =
+      page === "home"
+        ? "Angular Decoded | Visual Angular lessons"
+        : (page === "guide" || page === "lab" ? this.title(id) : pages[page]) +
+          " | Angular Decoded";
+    document.querySelector("main")?.focus({ preventScroll: true });
   }
   @HostListener("document:keydown", ["$event"]) shortcut(e: KeyboardEvent) {
+    const input = document.getElementById("find");
     if (
+      input &&
       e.key === "/" &&
       !e.ctrlKey &&
       !e.metaKey &&
       !(e.target instanceof HTMLInputElement)
     ) {
       e.preventDefault();
-      document.getElementById("find")?.focus();
+      input.focus();
     }
   }
-  choose(op: Operator) {
-    location.hash = op;
-    this.close();
+  openFirst() {
+    const item = this.matches()[0];
+    if (item) location.hash = item.id;
   }
-  toggle(key: "done" | "saved", op: Operator) {
+  toggle(key: "done" | "saved", op: string) {
     const state = this[key];
     state.update((a) =>
       a.includes(op) ? a.filter((x) => x !== op) : [...a, op],
@@ -212,9 +225,10 @@ class App {
     }
   }
   score() {
-    return this.answers().filter((a, i) => a === this.questions[i].op).length;
+    return this.answers().filter((a, i) => a === this.questions[i].correct)
+      .length;
   }
-  answer(op: Operator) {
+  answer(op: number) {
     if (this.answers().length === this.index())
       this.answers.update((a) => [...a, op]);
   }

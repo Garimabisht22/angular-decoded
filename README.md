@@ -1,14 +1,26 @@
 # Angular Decoded
 
-[Open the playground](https://garimabisht22.github.io/angular-decoded/) · [Quick revision](https://garimabisht22.github.io/angular-decoded/#notes) · [Interview practice](https://garimabisht22.github.io/angular-decoded/#quiz)
+[Browse lessons](https://garimabisht22.github.io/angular-decoded/) · [Quick revision](https://garimabisht22.github.io/angular-decoded/#notes) · [Interview practice](https://garimabisht22.github.io/angular-decoded/#quiz)
 
-An interactive study guide for Angular developers. Start by predicting which requests will finish. Replay the same inputs with four different RxJS operators, then explain the difference in your own words.
+Twenty short lessons for Angular developers. Pick a question from the searchable library, follow the example and check your reasoning. Use Quick revision to skim all topics or Practice for a 20-question interview round.
+
+![Angular Decoded lesson library](library.png)
+
+## Where to start
+
+- [What runs when I type npm start?](https://garimabisht22.github.io/angular-decoded/#angular-json) Follow the actual script, CLI builder and development configuration in this repo.
+- [Why did npm ci fail?](https://garimabisht22.github.io/angular-decoded/#npm-ci) Change the locked RxJS version and compare commands. The exercise models two stable versions with a fixed dependency range. It does not run npm in the browser.
+- [Why is my component stale?](https://garimabisht22.github.io/angular-decoded/#onpush) Trace an object mutation and an event through an OnPush view.
+- [Why did a build exceed its budget?](https://garimabisht22.github.io/angular-decoded/#budgets) Compare initial bundle size with transfer size.
+- [Try the RxJS playground](https://garimabisht22.github.io/angular-decoded/#switchMap) and compare overlapping requests.
+
+[Guide data](src/guides.ts) contains the three-step walkthroughs, official reference links and knowledge checks. The [catalog](src/catalog.ts) connects lessons to search, revision, bookmarks and practice. Tests check that examples for the workspace and dependency versions match the repository.
 
 ![Angular Decoded showing two cancelled search requests and one completed result](playground.png)
 
-## A five-minute lesson
+## A five-minute RxJS lesson
 
-Three inputs arrive one second apart. Each inner observable takes 2.4 seconds to emit once and complete. The timeline begins at the end so you can read it without waiting. Choose **Replay** or drag the time slider.
+Three inputs arrive one second apart. Each inner observable takes 2.4 seconds to emit once and complete. The timeline begins at the end so you can read it without waiting. Choose **Play again** or drag the time slider.
 
 | Operator | Default output | What happens when a new input arrives? |
 | --- | --- | --- |
@@ -43,7 +55,7 @@ npm ci
 npm start
 ```
 
-Visit http://localhost:4200. Run `npm test` for the scheduler tests and `npm run build` for a production build. The [Pages workflow](.github/workflows/pages.yml) tests and builds pull requests, then deploys successful main branch builds under /angular-decoded/.
+Visit http://localhost:4200. Run `npm test` for the scheduler, install exercise and lesson tests and `npm run build` for a production build. The [Pages workflow](.github/workflows/pages.yml) tests and builds pull requests, then deploys successful main branch builds under /angular-decoded/.
 
 ## Visual design
 
