@@ -86,6 +86,6 @@ Visit http://localhost:4200. Run `npm test` for the scheduler, install exercise 
 
 ## Visual design
 
-Inter for explanations, JetBrains Mono for operators and code, Lucide icons and a hand-drawn SVG stream motif. Violet, blue and teal distinguish the three requests. Letter labels and status text communicate the same information without relying on color. Animation starts on demand.
+Inter for explanations, JetBrains Mono for operators and code, and Lucide icons. Warm ivory (`#F8F9F5`) and pale mint (`#DEF4E9`) frame the lessons. Deep teal (`#00695E`) highlights actions. Dark mode uses pine (`#091D1B`) with mint accents (`#74E0C5`). Amber, blue and teal distinguish the three requests, with letter labels and status text for readers who do not rely on color. The lesson player respects reduced-motion preferences.
 
 Built by [Garima Bisht](https://github.com/Garimabisht22).

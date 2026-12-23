@@ -3,14 +3,14 @@ const previews = Object.fromEntries(
   operators.map((op) => [op, simulate(op, 2400, 1000, op === "mergeMap")]),
 );
 import { sceneAt } from "./stories";
-const purple = "#b29aff",
-  teal = "#51e2c1",
+const amber = "#ffd081",
+  teal = "#59e5bb",
   gold = "#ffca74",
   red = "#ff867f",
-  white = "#f8f7ff",
-  dark = "#191932",
-  blue = "#7cbcff";
-const colors = [purple, blue, teal];
+  white = "#f8fffa",
+  dark = "#0f2928",
+  blue = "#84cbff";
+const colors = [amber, blue, teal];
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
   const c = canvas.getContext("2d")!;
@@ -95,19 +95,19 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
         [x, y],
         [X, Y],
       ],
-      enabled ? col : "#777196",
+      enabled ? col : "#7c9f94",
       2.5,
       !enabled,
     );
     if (enabled && active)
       packet(x + (X - x) * travel, y + (Y - y) * travel, col);
   }
-  function box(x: number, y: number, t: string, col = purple, w = 150) {
-    rect(x - w / 2, y - 24, w, 48, "#282745", 12, col);
+  function box(x: number, y: number, t: string, col = amber, w = 150) {
+    rect(x - w / 2, y - 24, w, 48, "#153d38", 12, col);
     text(t, x, y, col, 19, w - 12);
   }
   function file(x: number, y: number, label: string, col: string) {
-    rect(x - 43, y - 45, 76, 96, "#51477b", 9);
+    rect(x - 43, y - 45, 76, 96, "#38645a", 9);
     path(
       [
         [x - 31, y - 53],
@@ -132,17 +132,17 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
     rect(x - 19, y + 21, 44, 4, dark, 2);
   }
   function windowAt(x: number, y: number, value: string, col = teal) {
-    rect(x - 74, y - 49, 148, 98, "#24243f", 11, col);
+    rect(x - 74, y - 49, 148, 98, "#163a35", 11, col);
     for (let j = 0; j < 3; j++)
       circle(x - 60 + j * 11, y - 36, 3, [red, gold, teal][j]);
-    rect(x - 71, y - 24, 142, 70, "#363652", 7);
+    rect(x - 71, y - 24, 142, 70, "#244c46", 7);
     if (value === "chart") {
       [23, 43, 31, 53].forEach((h, i) =>
         rect(x - 47 + i * 25, y + 37 - h, 16, h, colors[i % 3], 3),
       );
     } else if (value === "profile") {
-      circle(x, y - 4, 12, purple);
-      rect(x - 21, y + 10, 42, 8, purple, 5);
+      circle(x, y - 4, 12, amber);
+      rect(x - 21, y + 10, 42, 8, amber, 5);
       text("Mia", x, y + 32, white, 15);
     } else if (value === "localhost") {
       path(
@@ -154,7 +154,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
           [x - 16, y + 14],
           [x - 20, y - 7],
         ],
-        purple,
+        amber,
         0,
       );
       text("A", x, y + 3, white, 22);
@@ -194,7 +194,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
           [95, y],
           [570, y],
         ],
-        "#494560",
+        "#41615b",
         2,
       );
       if (now < i) return;
@@ -234,7 +234,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
     case "angular-json": {
       // The command is typed, resolved to a local executable, then served.
       const command = ["$ npm start", "> ng serve", "http://localhost:4200"][k];
-      rect(160, 8, 340, 37, "#101022", 9, "#635a92");
+      rect(160, 8, 340, 37, "#071e1c", 9, "#498577");
       const typed = command.slice(0, Math.ceil(command.length * clamp(p * 2)));
       text(typed + (p < 0.52 ? "▏" : ""), 330, 27, colors[k], 19, 305);
       for (let i = 0; i < 2; i++) {
@@ -254,7 +254,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
       c.save();
       c.translate(103, 126);
       c.scale(0.85, 0.85);
-      file(0, 0, "{ }", purple);
+      file(0, 0, "{ }", amber);
       c.restore();
       c.save();
       c.globalAlpha = k === 0 ? 0.42 : 1;
@@ -281,7 +281,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
     }
     case "package-json": {
       text("^22.3.4", 330, 30, white, 23);
-      rect(53, 128, 554, 13, "#494865", 6);
+      rect(53, 128, 554, 13, "#395e59", 6);
       rect(201, 128, 269 * (k ? 1 : f), 13, teal, 3);
       for (const [x, s] of [
         [201, "22.3.4"],
@@ -318,7 +318,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
       break;
     }
     case "package-lock-json": {
-      file(97, 114, "{ }", purple);
+      file(97, 114, "{ }", amber);
       text("^22.3.4", 97, 195);
       for (let i = 0; i < 2; i++) {
         const y = 62 + i * 116;
@@ -333,8 +333,8 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
     case "budgets": {
       const portion = k === 0 ? 0 : k === 1 ? f : 1 - f;
       text("Initial download", 163, 32, white, 19);
-      rect(48, 80, 564, 52, "#433c65");
-      rect(48, 80, 329 * (k ? 1 : f), 52, purple);
+      rect(48, 80, 564, 52, "#325853");
+      rect(48, 80, 329 * (k ? 1 : f), 52, amber);
       text("App · 350 kB", 212, 106, dark, 18);
       rect(377, 80, 169 * portion, 52, gold, 4);
       if (portion > 0.78) text("+180", 443, 106, dark);
@@ -366,7 +366,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
     case "http": {
       const sig = id === "signals",
         single = k === 2;
-      link(205, 62, 446, 111, k !== 1 || !sig, true, purple);
+      link(205, 62, 446, 111, k !== 1 || !sig, true, amber);
       if (!sig && single) {
         path(
           [
@@ -378,7 +378,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
           3,
         );
       } else link(205, 173, 446, 111, k !== 0, sig ? single : true, blue);
-      box(119, 62, sig ? "show = " + single : "Name", purple, 172);
+      box(119, 62, sig ? "show = " + single : "Name", amber, 172);
       box(119, 173, sig ? "count = " + (k ? 2 : 1) : "City", blue, 172);
       if (sig) {
         windowAt(521, 106, single ? "2" : "Hidden");
@@ -386,16 +386,16 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
         if (k === 1) text("×", 320, 140, red, 30);
       } else {
         for (let i = 0; i < 3; i++) {
-          rect(445, 62 + i * 34, 144, 29, "#443969", 6, teal);
+          rect(445, 62 + i * 34, 144, 29, "#234b48", 6, teal);
           circle(461, 77 + i * 34, 4, teal);
-          rect(510, 74 + i * 34, 60, 5, "#8175ac", 3);
+          rect(510, 74 + i * 34, 60, 5, "#64938b", 3);
         }
         text(single ? "1 GET" : "2 GETs", 518, 187, teal, 21);
       }
       break;
     }
     case "di": {
-      box(330, 42, "Root · " + (k === 1 ? 1 : 0), purple);
+      box(330, 42, "Root · " + (k === 1 ? 1 : 0), amber);
       for (let i = 0; i < 2; i++) {
         const x = i ? 491 : 169;
         link(330, 67, x, 122, k === 1, k !== 2);
@@ -459,7 +459,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
           ],
           bad ? red : teal,
         );
-        box(x, 61, "article", purple, 143);
+        box(x, 61, "article", amber, 143);
         if (bad) box(x, 124, "aside", red, 116);
         box(x, bad ? 145 + 42 * f : 145, "h1", teal, 100);
       }
@@ -517,8 +517,8 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
           );
         } else if (id === "onpush" || id === "templates") {
           if (i === 0) {
-            circle(0, -18, 24, purple);
-            rect(-40, 11, 80, 28, purple, 14);
+            circle(0, -18, 24, amber);
+            rect(-40, 11, 80, 28, amber, 14);
             text(id === "templates" ? "?" : k ? "N" : "M", 0, -18, dark, 22);
           } else
             box(
@@ -529,7 +529,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
               128,
             );
         } else if (id === "zoneless" && i === 0) {
-          circle(0, 0, 45, purple);
+          circle(0, 0, 45, amber);
           circle(0, 0, 39, dark);
           const angle = 2 * Math.PI * f;
           path(
@@ -572,7 +572,7 @@ export function paint(canvas: HTMLCanvasElement, id: string, time: number) {
             colors[i],
           );
         c.restore();
-        text(names[i], x, 197, i === k ? white : "#b9b7d4", 19, 200);
+        text(names[i], x, 197, i === k ? white : "#bddad0", 19, 200);
         if (i === k) rect(x - 23, 217, 46, 4, colors[i], 2);
       }
       if (blocked) text("×", 445, 109, red, 36);

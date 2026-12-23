@@ -8,12 +8,12 @@
 .theater {
   color: #fff;
   background:
-    radial-gradient(ellipse at 20% 12%, #38326680, transparent 62%),
-    radial-gradient(#aca1ea20 1px, transparent 1px) 0 0/17px 17px,
-    #191932;
+    radial-gradient(ellipse at 20% 12%, #15564c80, transparent 62%),
+    radial-gradient(#92d4be20 1px, transparent 1px) 0 0/17px 17px,
+    #0f2928;
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 10px 23px #34226c10;
+  box-shadow: 0 10px 23px #133f3910;
 }
 .bill,
 .transport,
@@ -28,7 +28,7 @@
   padding: 17px 23px 0;
   justify-content: space-between;
   font-size: 13px;
-  color: #d4caff;
+  color: #ceefe4;
   font-weight: 600;
 }
 canvas {
@@ -56,23 +56,23 @@ button {
   color: inherit;
 }
 .start {
-  background: #bda8ff;
+  background: #83e4c5;
   border-radius: 10px;
   justify-content: center;
   padding: 9px 12px;
-  color: #211943;
+  color: #092d26;
   font-size: 13px;
   font-weight: 700;
   min-width: 96px;
 }
 .start:hover {
-  background: #d7c9ff;
+  background: #b3f5de;
 }
 input {
   flex: 1;
   min-width: 0;
   appearance: none;
-  background: linear-gradient(90deg, #b699ff var(--pos), #514c6c var(--pos));
+  background: linear-gradient(90deg, #7addc2 var(--pos), #486561 var(--pos));
   height: 5px;
   border-radius: 6px;
 }
@@ -87,7 +87,7 @@ input::-webkit-slider-thumb {
   padding: 8px;
 }
 .rewind:hover {
-  color: #c3adff;
+  color: #74e0c5;
 }
 .scenes {
   margin-top: 10px;
@@ -124,7 +124,7 @@ input::-webkit-slider-thumb {
   min-height: 6em;
   font-size: 13px;
   padding: 0 12px;
-  color: #eeeaff;
+  color: #e3f6ee;
 }
 .mini canvas {
   margin: 8px auto;
@@ -167,9 +167,9 @@ input::-webkit-slider-thumb {
 }
 .mini .theater {
   background:
-    radial-gradient(ellipse at 15% 15%, var(--haze, #483a79), transparent 88%),
-    radial-gradient(#aca1ea28 1px, transparent 1px) 0 0/14px 14px,
-    #1d203a;
+    radial-gradient(ellipse at 15% 15%, var(--haze, #176457), transparent 88%),
+    radial-gradient(#92d4be28 1px, transparent 1px) 0 0/14px 14px,
+    #102d2a;
   padding: 6px 0 0;
   box-shadow: none;
 }
@@ -179,7 +179,7 @@ input::-webkit-slider-thumb {
 .preview {
   width: 100%;
   padding: 8px 14px 12px;
-  color: #e6dffa;
+  color: #e1f8ef;
   font-size: 12px;
   justify-content: center;
   gap: 7px;
@@ -207,7 +207,7 @@ input::-webkit-slider-thumb {
   background: #ffffff09;
 }
 .preview ui-icon {
-  color: #d9cfff;
+  color: #c2ecdf;
 }
 .mini .caption {
   min-height: 6em;

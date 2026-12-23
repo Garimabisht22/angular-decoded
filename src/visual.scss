@@ -62,14 +62,14 @@ button.solid {
 .buttons button[aria-pressed="true"],
 .buttons button.solid,
 button.solid {
-  background: #6740cc;
+  background: #00695e;
   color: white;
-  border-color: #6740cc;
+  border-color: #00695e;
 }
 .buttons button:hover,
 button.solid:hover {
   border-color: var(--accent);
-  box-shadow: 0 2px 8px #683ee62b;
+  box-shadow: 0 2px 8px #116f622b;
 }
 .buttons label {
   display: grid;
@@ -267,7 +267,7 @@ path.broken {
 .core {
   width: 58.3333%;
   color: white;
-  background: #7150d6;
+  background: #226699;
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -299,7 +299,7 @@ path.broken {
 .legend i {
   height: 10px;
   width: 10px;
-  background: #8163dd;
+  background: #2779ae;
   border-radius: 3px;
 }
 .legend:last-child i {
@@ -317,17 +317,17 @@ path.broken {
   position: absolute;
   inset: 0;
   border-radius: 13px;
-  background: #ac92fc;
+  background: #82bfe2;
   box-shadow:
-    -1px 1px #7354be,
-    -2px 2px #7354be,
-    -3px 3px #7354be,
-    -4px 4px #7354be,
-    -5px 5px #7354be,
-    -6px 6px #7354be,
-    -7px 7px #7354be,
-    -8px 8px #7354be;
-  border: 2px solid #dccbff;
+    -1px 1px #32658b,
+    -2px 2px #32658b,
+    -3px 3px #32658b,
+    -4px 4px #32658b,
+    -5px 5px #32658b,
+    -6px 6px #32658b,
+    -7px 7px #32658b,
+    -8px 8px #32658b;
+  border: 2px solid #d5f1ff;
 }
 .base {
   transform: translateZ(-16px);
